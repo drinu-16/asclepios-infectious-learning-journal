@@ -32,4 +32,24 @@ export const questionSchema = z.object({
 export const questionSetSchema = z.object({ questions: z.array(questionSchema).min(1) });
 export type PracticeQuestion = z.infer<typeof questionSchema>;
 
+export interface IssuedQuestion {
+  id: string;
+  stem: string;
+  options: string[];
+}
+
+export const submitAnswerSchema = z.object({
+  questionId: z.uuid(),
+  selectedIndex: z.number().int().min(0).max(4),
+}).strict();
+
+export const answerResultSchema = z.object({
+  selected_index: z.number().int().min(0),
+  is_correct: z.boolean(),
+  answer_index: z.number().int().min(0),
+  explanation: z.string(),
+  reference: z.string(),
+});
+export type AnswerResult = z.infer<typeof answerResultSchema>;
+
 export type MentorResult<T> = { ok: true; data: T } | { ok: false; error: string };

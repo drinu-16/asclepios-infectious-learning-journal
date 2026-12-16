@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { customSpotlight, dailySpotlight, mentorAnswer, practiceQuestions } from "./mentor.server";
-import type { MentorResult } from "./mentor-schemas";
+import { customSpotlight, dailySpotlight, mentorAnswer } from "./mentor.server";
+import { answerResultSchema, submitAnswerSchema, type AnswerResult, type MentorResult } from "./mentor-schemas";
 
 export const getDailySpotlight = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -16,7 +16,24 @@ export const requestSpotlight = createServerFn({ method: "POST" })
 export const generateQuestions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ topic: z.string().trim().min(2).max(140), focus: z.string().trim().max(200).default("") }).parse(d))
-  .handler(async ({ data }) => practiceQuestions(data.topic, data.focus));
+  .handler(async ({ data, context }) => {
+    const { issueQuestions } = await import("./quiz.server");
+    return issueQuestions(data.topic, data.focus, context.userId);
+  });
+
+export const submitAnswer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => submitAnswerSchema.parse(d))
+  .handler(async ({ data, context }): Promise<MentorResult<AnswerResult>> => {
+    const result = await context.supabase.rpc("submit_practice_answer", {
+      p_question_id: data.questionId,
+      p_selected_index: data.selectedIndex,
+    });
+    if (result.error) return { ok: false, error: "Your answer could not be saved. Please try again." };
+    const parsed = answerResultSchema.safeParse(result.data);
+    if (!parsed.success) return { ok: false, error: "Your answer could not be checked. Please try again." };
+    return { ok: true, data: parsed.data };
+  });
 
 export interface SavedAnswer {
   id: string;

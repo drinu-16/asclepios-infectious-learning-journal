@@ -1,0 +1,1 @@
+ALTER POLICY "Owners add their attempts" ON public.question_attempts WITH CHECK (false);

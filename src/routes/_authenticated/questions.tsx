@@ -15,8 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRICULUM_AREAS } from "@/lib/curriculum";
 import { shortDate } from "@/lib/format";
-import { askMentor, generateQuestions } from "@/lib/mentor.functions";
-import type { PracticeQuestion } from "@/lib/mentor-schemas";
+import { askMentor, generateQuestions, submitAnswer } from "@/lib/mentor.functions";
+import type { AnswerResult, IssuedQuestion } from "@/lib/mentor-schemas";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/questions")({
@@ -27,11 +27,13 @@ export const Route = createFileRoute("/_authenticated/questions")({
 function Practice() {
   const queryClient = useQueryClient();
   const generate = useServerFn(generateQuestions);
+  const submit = useServerFn(submitAnswer);
   const [topic, setTopic] = useState<string>(CURRICULUM_AREAS[0]);
   const [focus, setFocus] = useState("");
-  const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
+  const [questions, setQuestions] = useState<IssuedQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<AnswerResult | null>(null);
   const [score, setScore] = useState(0);
 
   const start = useMutation({
@@ -44,28 +46,33 @@ function Practice() {
       setQuestions(res.data);
       setIndex(0);
       setPicked(null);
+      setAnswer(null);
       setScore(0);
     },
     onError: () => toast.error("The questions could not be prepared. Please try again."),
   });
 
   const record = useMutation({
-    mutationFn: async (input: { question: string; is_correct: boolean }) => {
-      const { error } = await supabase.from("question_attempts").insert({ topic, ...input });
-      if (error) throw error;
+    mutationFn: (input: { questionId: string; selectedIndex: number }) => submit({ data: input }),
+    onSuccess: (res) => {
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setPicked(res.data.selected_index);
+      setAnswer(res.data);
+      if (res.data.is_correct) setScore((s) => s + 1);
+      void queryClient.invalidateQueries({ queryKey: ["journal-stats"] });
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["journal-stats"] }),
+    onError: () => toast.error("Your answer could not be saved. Please try again."),
   });
 
   const q = questions[index];
   const finished = questions.length > 0 && index >= questions.length;
 
   function choose(i: number) {
-    if (!q || picked !== null) return;
-    const correct = i === q.answer_index;
-    setPicked(i);
-    if (correct) setScore((s) => s + 1);
-    record.mutate({ question: q.stem, is_correct: correct });
+    if (!q || picked !== null || record.isPending) return;
+    record.mutate({ questionId: q.id, selectedIndex: i });
   }
 
   if (start.isPending) {
@@ -99,13 +106,13 @@ function Practice() {
         <p className="mt-3 text-lg leading-relaxed">{q.stem}</p>
         <ol className="mt-5 space-y-2">
           {q.options.map((o, i) => {
-            const isAnswer = i === q.answer_index;
+            const isAnswer = i === answer?.answer_index;
             const revealed = picked !== null;
             return (
               <li key={o}>
                 <button
                   type="button"
-                  disabled={revealed}
+                  disabled={revealed || record.isPending}
                   onClick={() => choose(i)}
                   className={cn(
                     "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md border bg-card px-4 py-3 text-left transition-colors",
@@ -124,12 +131,13 @@ function Practice() {
             );
           })}
         </ol>
-        {picked !== null ? (
+        {record.isPending ? <p role="status" className="mt-4 text-muted-foreground">Checking and saving your answer…</p> : null}
+        {picked !== null && answer ? (
           <div className="mt-6 border-l-2 border-highlight pl-4" role="status">
-            <p className="font-display text-2xl">{picked === q.answer_index ? "Correct." : "Not quite."}</p>
-            <p className="mt-2 leading-relaxed text-foreground/85">{q.explanation}</p>
-            <p className="mt-2 text-sm text-muted-foreground">Reference: {q.reference}</p>
-            <Button className="mt-4" onClick={() => { setIndex(index + 1); setPicked(null); }}>
+            <p className="font-display text-2xl">{answer.is_correct ? "Correct." : "Not quite."}</p>
+            <p className="mt-2 leading-relaxed text-foreground/85">{answer.explanation}</p>
+            <p className="mt-2 text-sm text-muted-foreground">Reference: {answer.reference}</p>
+            <Button className="mt-4" onClick={() => { setIndex(index + 1); setPicked(null); setAnswer(null); }}>
               {index + 1 < questions.length ? "Next question" : "See your score"}
             </Button>
           </div>

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Verify server-checked quiz scoring and blocked direct attempt creation (selected security finding only)
 - [x] Sign-in (private app, Google + Lovable)
 - [x] Daily news from approved sources (journals + CDC/ECDC/WHO/UKHSA)
 - [x] Outbreak watch

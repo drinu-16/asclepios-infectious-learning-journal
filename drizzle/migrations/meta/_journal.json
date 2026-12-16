@@ -15,6 +15,20 @@
       "when": 1797453786057,
       "tag": "0001_add_doi_to_news_items",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797456929362,
+      "tag": "0002_server_verified_quiz_scoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797457090030,
+      "tag": "0003_deny_direct_quiz_attempt_creation",
+      "breakpoints": true
     }
   ]
 }

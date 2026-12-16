@@ -33,5 +33,5 @@ use the editor.
 - News comes only from the allow-list in `src/lib/feeds.ts` (RSS/Atom/JSON feeds of approved journals and public health bodies); add sources there, never scrape ad hoc. Why: the owner requires reputable sources only.
 - News is refreshed lazily by the `refreshNews` server function when the last check is stale, and cached in `news_items`. Why: no scheduler needed for a single-user app.
 - AI text goes through `src/lib/mentor.server.ts` (streamed Responses calls, strict JSON schema, zod-validated). Why: one place for the mentor prompt and error handling.
-- The journal (cases, achievements, attempts, mentor answers) is read and written from the browser client under owner-only RLS. Why: simple and private per user.
+- Cases, achievements and mentor answers use owner-only RLS; practice attempts are written only by the authenticated, atomic scoring function against private server-issued answer keys. Why: preserve journal privacy without trusting client-supplied scores.
 - Journals whose own feed blocks the hosted server (The Lancet family returns 403) are read through PubMed E-utilities (`format: "pubmed"` in `src/lib/feeds.ts`); full-text lookup uses PubMed's free-full-text flag and PubMed Central by DOI. Why: these work from the published app and stay legal.

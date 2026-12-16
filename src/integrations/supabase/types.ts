@@ -178,6 +178,34 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_question_keys: {
+        Row: {
+          created_at: string
+          id: string
+          question: NonNullable<Json>
+          selected_index: number | null
+          topic: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          question: NonNullable<Json>
+          selected_index?: number | null
+          topic: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          question?: NonNullable<Json>
+          selected_index?: number | null
+          topic?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       question_attempts: {
         Row: {
           created_at: string
@@ -239,7 +267,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      submit_practice_answer: {
+        Args: { p_question_id: string; p_selected_index: number }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
