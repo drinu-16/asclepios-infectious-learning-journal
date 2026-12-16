@@ -137,6 +137,7 @@ export type Database = {
       }
       news_items: {
         Row: {
+          doi: string | null
           fetched_at: string
           id: string
           kind: string
@@ -150,6 +151,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          doi?: string | null
           fetched_at?: string
           id?: string
           kind?: string
@@ -162,6 +164,7 @@ export type Database = {
           url: string
         }
         Update: {
+          doi?: string | null
           fetched_at?: string
           id?: string
           kind?: string

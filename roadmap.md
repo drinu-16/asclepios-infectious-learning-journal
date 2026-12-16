@@ -5,4 +5,5 @@
 - [x] Topic spotlight (AI)
 - [x] Questions & answers (practice + ask the mentor)
 - [x] Training journal: cases and achievements
-- [ ] Signed-in screens not yet checked in a browser (test account was declined)
+- [x] Signed-in screens checked with a test user
+- [x] Free legal full-text lookup on journal articles

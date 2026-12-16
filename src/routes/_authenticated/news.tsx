@@ -105,7 +105,12 @@ function NewsPage() {
         </div>
         <p className="text-xs text-muted-foreground" role="status">
           {news.checking ? "Checking sources for new items…" : news.lastChecked ? `Sources last checked ${timeAgo(news.lastChecked)}.` : ""}
-          {news.failedSources.length > 0 ? ` Could not reach: ${news.failedSources.join(", ")}.` : ""}
+          {news.failedSources.length > 0 ? ` Could not reach: ${news.failedSources.join(", ")}.` : ""}{" "}
+          {!news.checking ? (
+            <button type="button" onClick={news.checkNow} className="text-primary underline underline-offset-4 hover:no-underline">
+              Check now
+            </button>
+          ) : null}
         </p>
       </div>
 

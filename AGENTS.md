@@ -34,3 +34,4 @@ use the editor.
 - News is refreshed lazily by the `refreshNews` server function when the last check is stale, and cached in `news_items`. Why: no scheduler needed for a single-user app.
 - AI text goes through `src/lib/mentor.server.ts` (streamed Responses calls, strict JSON schema, zod-validated). Why: one place for the mentor prompt and error handling.
 - The journal (cases, achievements, attempts, mentor answers) is read and written from the browser client under owner-only RLS. Why: simple and private per user.
+- Journals whose own feed blocks the hosted server (The Lancet family returns 403) are read through PubMed E-utilities (`format: "pubmed"` in `src/lib/feeds.ts`); full-text lookup uses PubMed's free-full-text flag and PubMed Central by DOI. Why: these work from the published app and stay legal.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SOURCES, classify, isInfectionRelated, parseFeed, parseWhoDon, toRows, type Source } from "@/lib/feeds";
+import { SOURCES, classify, isInfectionRelated, parseFeed, parsePubmed, parseWhoDon, toRows, type Source } from "@/lib/feeds";
 import { SPOTLIGHT_TOPICS, spotlightTopicForDay } from "@/lib/curriculum";
 
 const now = new Date("2026-12-16T12:00:00Z");
@@ -11,9 +11,11 @@ const src = (name: string): Source => {
 
 describe("approved sources", () => {
   it("only draws from the approved journals and agencies", () => {
-    const hosts = SOURCES.map((s) => new URL(s.url).hostname.replace(/^(www|wwwnc|tools|onesearch-rss)\./, ""));
+    const hosts = SOURCES.filter((s) => s.format !== "pubmed").map((s) => new URL(s.url).hostname.replace(/^(www|wwwnc|tools|onesearch-rss)\./, ""));
     const approved = ["thelancet.com", "bmj.com", "nejm.org", "jamanetwork.com", "cdc.gov", "gov.uk", "ecdc.europa.eu", "who.int"];
     for (const h of hosts) expect(approved).toContain(h);
+    const viaPubmed = SOURCES.filter((s) => s.format === "pubmed").map((s) => s.name);
+    expect(viaPubmed).toEqual(["The Lancet Infectious Diseases", "The Lancet Microbe", "The Lancet", "Clinical Infectious Diseases"]);
   });
 
   it("covers UK, European, US and global practice", () => {
@@ -25,7 +27,7 @@ describe("feed parsing", () => {
   it("reads RSS items and strips tracking and markup", () => {
     const xml = `<rss><channel><items><x/></items><item><title><![CDATA[Azithromycin &amp; cholera]]></title><link>http://www.bmj.com/content/1.short?rss=1</link><description>&lt;p&gt;A trial.&lt;/p&gt;</description><pubDate>Tue, 15 Dec 2026 05:00:00 GMT</pubDate></item></channel></rss>`;
     expect(parseFeed(xml)).toEqual([
-      { title: "Azithromycin & cholera", url: "https://www.bmj.com/content/1.short", summary: "A trial.", publishedAt: "2026-12-15T05:00:00.000Z" },
+      { title: "Azithromycin & cholera", url: "https://www.bmj.com/content/1.short", summary: "A trial.", publishedAt: "2026-12-15T05:00:00.000Z", doi: null },
     ]);
   });
 
@@ -42,22 +44,38 @@ describe("feed parsing", () => {
   });
 });
 
+describe("article identifiers", () => {
+  it("picks up the DOI from a feed or the article link", () => {
+    const jama = `<rss><item><title>Sepsis</title><link>https://jamanetwork.com/journals/jama/fullarticle/1</link><prism:doi xmlns:prism="prism">10.1001/jama.2026.22534</prism:doi></item></rss>`;
+    expect(parseFeed(jama)[0]?.doi).toBe("10.1001/jama.2026.22534");
+    const nejm = `<rss><item><title>Cholera</title><link>https://www.nejm.org/doi/full/10.1056/NEJMoa2600885?rss=searchAndBrowse</link></item></rss>`;
+    expect(parseFeed(nejm)[0]?.doi).toBe("10.1056/NEJMoa2600885");
+  });
+
+  it("reads Lancet articles from PubMed with a link to the journal", () => {
+    const items = parsePubmed({ result: { uids: ["1"], "1": { title: "Dengue vaccine trial.", sortpubdate: "2026/12/07 00:00", pubtype: ["Journal Article", "Randomized Controlled Trial"], authors: [{ name: "Ng A" }, { name: "Lee B" }, { name: "Roy C" }], articleids: [{ idtype: "doi", value: "10.1016/S1473-3099(26)00649-3" }] } } });
+    expect(items).toEqual([
+      { title: "Dengue vaccine trial", url: "https://doi.org/10.1016/S1473-3099(26)00649-3", summary: "Ng A et al. · Randomized Controlled Trial", publishedAt: "2026-12-07T00:00:00.000Z", doi: "10.1016/S1473-3099(26)00649-3" },
+    ]);
+  });
+});
+
 describe("what gets shown", () => {
   it("keeps only infection-related items from general feeds", () => {
     expect(isInfectionRelated("Cannabis prescribing: UK patients are being given unproven products", "")).toBe(false);
     expect(isInfectionRelated("Record number of hepatitis B diagnoses in 2025", "")).toBe(true);
     const rows = toRows(src("The BMJ"), [
-      { title: "Cannabis prescribing warning", url: "https://www.bmj.com/a", summary: "", publishedAt: "2026-12-15T00:00:00Z" },
-      { title: "Measles outbreak in London schools", url: "https://www.bmj.com/b", summary: "", publishedAt: "2026-12-15T00:00:00Z" },
+      { title: "Cannabis prescribing warning", url: "https://www.bmj.com/a", summary: "", doi: null, publishedAt: "2026-12-15T00:00:00Z" },
+      { title: "Measles outbreak in London schools", url: "https://www.bmj.com/b", summary: "", doi: null, publishedAt: "2026-12-15T00:00:00Z" },
     ], now);
     expect(rows.map((r) => r.url)).toEqual(["https://www.bmj.com/b"]);
   });
 
   it("drops items older than 60 days and shows newest first", () => {
     const rows = toRows(src("NEJM"), [
-      { title: "Old", url: "https://www.nejm.org/old", summary: "", publishedAt: "2019-03-21T00:00:00Z" },
-      { title: "Earlier", url: "https://www.nejm.org/1", summary: "", publishedAt: "2026-12-01T00:00:00Z" },
-      { title: "Latest", url: "https://www.nejm.org/2", summary: "", publishedAt: "2026-12-14T00:00:00Z" },
+      { title: "Old", url: "https://www.nejm.org/old", summary: "", doi: null, publishedAt: "2019-03-21T00:00:00Z" },
+      { title: "Earlier", url: "https://www.nejm.org/1", summary: "", doi: null, publishedAt: "2026-12-01T00:00:00Z" },
+      { title: "Latest", url: "https://www.nejm.org/2", summary: "", doi: null, publishedAt: "2026-12-14T00:00:00Z" },
     ], now);
     expect(rows.map((r) => r.title)).toEqual(["Latest", "Earlier"]);
   });

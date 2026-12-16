@@ -8,6 +8,13 @@
       "when": 1797450825534,
       "tag": "0000_create_id_mentor_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797453786057,
+      "tag": "0001_add_doi_to_news_items",
+      "breakpoints": true
     }
   ]
 }

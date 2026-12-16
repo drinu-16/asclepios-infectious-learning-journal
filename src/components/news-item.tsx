@@ -1,8 +1,34 @@
 import type { ReactNode } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowUpRight } from "lucide-react";
+import { lookupFreeCopy } from "@/lib/news.functions";
 import type { NewsItem } from "@/hooks/use-news";
 import { timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+function FreeCopy({ doi }: { doi: string }) {
+  const lookup = useServerFn(lookupFreeCopy);
+  const find = useMutation({ mutationFn: () => lookup({ data: { doi } }) });
+  const res = find.data;
+
+  if (res?.ok && res.result.found) {
+    return (
+      <a href={res.result.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-medium text-primary underline underline-offset-4">
+        Free full text on {res.result.where}
+      </a>
+    );
+  }
+  if (res?.ok) return <p className="mt-2 text-sm text-muted-foreground" role="status">No free copy available yet.</p>;
+  return (
+    <div className="mt-2 text-sm">
+      <button type="button" onClick={() => find.mutate()} disabled={find.isPending} className="text-primary underline underline-offset-4 hover:no-underline disabled:opacity-60">
+        {find.isPending ? "Looking…" : "Find free full text"}
+      </button>
+      {res && !res.ok ? <span className="ml-2 text-muted-foreground" role="status">The lookup did not work. Try again.</span> : null}
+    </div>
+  );
+}
 
 export function NewsRow({ item, compact = false }: { item: NewsItem; compact?: boolean }) {
   const outbreak = item.kind === "outbreak";
@@ -22,6 +48,7 @@ export function NewsRow({ item, compact = false }: { item: NewsItem; compact?: b
         </a>
       </h3>
       {item.summary && !compact ? <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">{item.summary}</p> : null}
+      {item.doi && item.source_type === "journal" ? <FreeCopy doi={item.doi} /> : null}
     </article>
   );
 }

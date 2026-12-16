@@ -9,7 +9,7 @@ export interface Source {
   type: SourceType;
   region: Region;
   url: string;
-  format: "xml" | "who-don";
+  format: "xml" | "who-don" | "pubmed";
   /** General feeds only keep infection-related items. */
   infectionOnly: boolean;
   /** Feeds that are always outbreak reporting. */
@@ -17,8 +17,11 @@ export interface Source {
 }
 
 export const SOURCES: Source[] = [
-  { name: "The Lancet Infectious Diseases", type: "journal", region: "UK", url: "https://www.thelancet.com/rssfeed/laninf_online.xml", format: "xml", infectionOnly: false },
-  { name: "The Lancet Microbe", type: "journal", region: "UK", url: "https://www.thelancet.com/rssfeed/lanmic_current.xml", format: "xml", infectionOnly: false },
+  // The Lancet's own feeds refuse requests from the hosted app, so its journals are read through PubMed (url = journal name).
+  { name: "The Lancet Infectious Diseases", type: "journal", region: "UK", url: "Lancet Infect Dis", format: "pubmed", infectionOnly: false },
+  { name: "The Lancet Microbe", type: "journal", region: "UK", url: "Lancet Microbe", format: "pubmed", infectionOnly: false },
+  { name: "The Lancet", type: "journal", region: "UK", url: "Lancet", format: "pubmed", infectionOnly: true },
+  { name: "Clinical Infectious Diseases", type: "journal", region: "USA", url: "Clin Infect Dis", format: "pubmed", infectionOnly: false },
   { name: "The BMJ", type: "journal", region: "UK", url: "https://www.bmj.com/rss/recent.xml", format: "xml", infectionOnly: true },
   { name: "NEJM", type: "journal", region: "USA", url: "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=infectious-disease", format: "xml", infectionOnly: false },
   { name: "JAMA", type: "journal", region: "USA", url: "https://jamanetwork.com/rss/site_3/67.xml", format: "xml", infectionOnly: true },
@@ -37,6 +40,7 @@ export interface ParsedItem {
   url: string;
   summary: string;
   publishedAt: string | null;
+  doi: string | null;
 }
 
 export interface NewsRow {
@@ -48,6 +52,7 @@ export interface NewsRow {
   url: string;
   summary: string;
   published_at: string;
+  doi: string | null;
 }
 
 const ENTITIES: Record<string, string> = {
@@ -99,6 +104,14 @@ function parseDate(raw: string): string | null {
   return Number.isNaN(t) ? null : new Date(t).toISOString();
 }
 
+export function extractDoi(...candidates: string[]): string | null {
+  for (const c of candidates) {
+    const m = /10\.\d{4,9}\/[^\s"<>?#]+/.exec(decodeEntities(c));
+    if (m) return m[0].replace(/[.,;]+$/, "");
+  }
+  return null;
+}
+
 /** Parses RSS 2.0, RSS 1.0 (RDF) and Atom. */
 export function parseFeed(xml: string): ParsedItem[] {
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) ?? [];
@@ -112,6 +125,7 @@ export function parseFeed(xml: string): ParsedItem[] {
       url,
       summary: cleanText(tag(b, ["description", "summary", "content:encoded", "content"])),
       publishedAt: parseDate(tag(b, ["pubDate", "dc:date", "published", "updated", "prism:publicationDate"])),
+      doi: extractDoi(tag(b, ["prism:doi"]), tag(b, ["dc:identifier"]), url),
     });
   }
   return out;
@@ -130,6 +144,34 @@ export function parseWhoDon(json: unknown): ParsedItem[] {
       url: `https://www.who.int/emergencies/disease-outbreak-news/item/${slug}`,
       summary: typeof v["Summary"] === "string" ? cleanText(v["Summary"]) : "",
       publishedAt: typeof v["PublicationDate"] === "string" ? parseDate(v["PublicationDate"]) : null,
+      doi: null,
+    });
+  }
+  return out;
+}
+
+/** Reads a PubMed summary response (titles, authors, dates and DOIs; PubMed summaries carry no abstract). */
+export function parsePubmed(json: unknown): ParsedItem[] {
+  const result = (json as { result?: Record<string, unknown> } | null)?.result;
+  const uids = result?.["uids"];
+  if (!result || !Array.isArray(uids)) return [];
+  const out: ParsedItem[] = [];
+  for (const uid of uids as string[]) {
+    const r = result[uid] as Record<string, unknown> | undefined;
+    const title = typeof r?.["title"] === "string" ? cleanText(r["title"], 300).replace(/\.$/, "") : "";
+    if (!r || !title) continue;
+    const ids = Array.isArray(r["articleids"]) ? (r["articleids"] as { idtype?: string; value?: string }[]) : [];
+    const doi = ids.find((i) => i.idtype === "doi")?.value ?? null;
+    const authors = Array.isArray(r["authors"]) ? (r["authors"] as { name?: string }[]).map((a) => a.name ?? "").filter(Boolean) : [];
+    const types = Array.isArray(r["pubtype"]) ? (r["pubtype"] as string[]).filter((t) => t !== "Journal Article") : [];
+    const byline = authors.length > 2 ? `${authors[0]} et al.` : authors.join(" and ");
+    const date = typeof r["sortpubdate"] === "string" ? r["sortpubdate"].slice(0, 10).replace(/\//g, "-") : "";
+    out.push({
+      title,
+      url: doi ? `https://doi.org/${doi}` : `https://pubmed.ncbi.nlm.nih.gov/${uid}/`,
+      summary: [byline, types.join(", ")].filter(Boolean).join(" · "),
+      publishedAt: parseDate(date),
+      doi,
     });
   }
   return out;
@@ -157,9 +199,10 @@ export function toRows(source: Source, items: ParsedItem[], now: Date, maxAgeDay
   const rows: NewsRow[] = [];
   const seen = new Set<string>();
   for (const it of items) {
-    const published = it.publishedAt ?? now.toISOString();
-    const t = Date.parse(published);
-    if (t < cutoff || t > now.getTime() + 86_400_000) continue;
+    let published = it.publishedAt ?? now.toISOString();
+    // Journals date articles by issue, which can be a few weeks ahead: show those as new today.
+    if (Date.parse(published) > now.getTime()) published = now.toISOString();
+    if (Date.parse(published) < cutoff) continue;
     if (source.infectionOnly && !isInfectionRelated(it.title, it.summary)) continue;
     if (seen.has(it.url)) continue;
     seen.add(it.url);
@@ -172,6 +215,7 @@ export function toRows(source: Source, items: ParsedItem[], now: Date, maxAgeDay
       url: it.url,
       summary: it.summary,
       published_at: published,
+      doi: it.doi,
     });
   }
   rows.sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
