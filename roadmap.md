@@ -7,3 +7,5 @@
 - [x] Training journal: cases and achievements
 - [x] Signed-in screens checked with a test user
 - [x] Free legal full-text lookup on journal articles
+- [x] Optimise navigation, reading and forms for phone and iPad
+- [x] Check all six signed-in screens at phone and iPad sizes

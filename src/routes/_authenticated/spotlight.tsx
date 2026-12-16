@@ -47,7 +47,7 @@ function SpotlightArticle({ s }: { s: Spotlight }) {
 
       <section className="mt-10">
         <h2 className="border-b border-foreground pb-2 text-2xl font-medium">Practice compared</h2>
-        <div className="mt-4 grid gap-6 md:grid-cols-3">
+        <div className="mt-4 grid gap-6 lg:grid-cols-3">
           {[
             { label: "UK", body: c.uk_practice },
             { label: "Europe", body: c.europe_practice },
@@ -133,7 +133,7 @@ function SpotlightPage() {
   return (
     <div>
       <PageHeader eyebrow="One topic, properly" title="Topic spotlight" />
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0">
           {waiting ? (
             <p role="status" className="text-muted-foreground">Your mentor is preparing this spotlight. It takes up to a minute.</p>

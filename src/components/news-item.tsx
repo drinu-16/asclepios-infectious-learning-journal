@@ -44,7 +44,7 @@ export function NewsRow({ item, compact = false }: { item: NewsItem; compact?: b
       <h3 className={cn("mt-1.5 font-medium leading-snug text-foreground", compact ? "text-lg" : "text-xl")}>
         <a href={item.url} target="_blank" rel="noreferrer" className="decoration-primary/40 underline-offset-4 hover:underline">
           {item.title}
-          <ArrowUpRight className="ml-1 inline size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+          <ArrowUpRight className="ml-1 inline size-4 text-muted-foreground transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:hover)]:opacity-0" aria-hidden="true" />
         </a>
       </h3>
       {item.summary && !compact ? <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">{item.summary}</p> : null}
@@ -71,8 +71,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow: string; titl
   return (
     <header className="rule-top mb-8 pt-4">
       <p className="eyebrow text-muted-foreground">{eyebrow}</p>
-      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <h1 className="text-4xl font-medium leading-tight sm:text-5xl">{title}</h1>
+      <div className="mt-1 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <h1 className="text-3xl font-medium leading-tight sm:text-5xl">{title}</h1>
         {children ? <div className="shrink-0">{children}</div> : null}
       </div>
     </header>

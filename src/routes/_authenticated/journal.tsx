@@ -133,7 +133,7 @@ function Cases() {
         <Button onClick={() => setForm(emptyCase())}>
           <Plus /> Log a case
         </Button>
-        <div className="w-64 max-w-full">
+        <div className="w-full sm:w-72">
           <Label htmlFor="case-filter" className="sr-only">Filter by curriculum area</Label>
           <Picker id="case-filter" value={area} onChange={setArea} options={["All areas", ...CURRICULUM_AREAS]} />
         </div>
@@ -192,7 +192,7 @@ function Cases() {
       </div>
 
       <Dialog open={form !== null} onOpenChange={(o) => { if (!o) setForm(null); }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl">{form?.id ? "Edit case" : "Log a case"}</DialogTitle>
             <DialogDescription>Keep it anonymous: no names, dates of birth, hospital numbers or anything else that could identify the patient.</DialogDescription>
@@ -202,7 +202,7 @@ function Cases() {
               <Field id="case-title" label="Title">
                 <Input id="case-title" required maxLength={160} placeholder="e.g. MSSA bacteraemia with vertebral discitis" value={form.title} onChange={(e) => up({ title: e.target.value })} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="case-date" label="Date">
                   <Input id="case-date" type="date" required value={form.case_date} onChange={(e) => up({ case_date: e.target.value })} />
                 </Field>
