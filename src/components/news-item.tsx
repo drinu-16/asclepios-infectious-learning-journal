@@ -1,0 +1,53 @@
+import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
+import type { NewsItem } from "@/hooks/use-news";
+import { timeAgo } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export function NewsRow({ item, compact = false }: { item: NewsItem; compact?: boolean }) {
+  const outbreak = item.kind === "outbreak";
+  return (
+    <article className={cn("group border-b border-border py-4 first:pt-0 last:border-b-0", outbreak && "pl-3 border-l-2 border-l-alert")}>
+      <div className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+        <span className={cn("font-medium", outbreak ? "text-alert" : "text-primary")}>{item.source}</span>
+        <span aria-hidden="true">·</span>
+        <span>{item.region}</span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={item.published_at}>{timeAgo(item.published_at)}</time>
+      </div>
+      <h3 className={cn("mt-1.5 font-medium leading-snug text-foreground", compact ? "text-lg" : "text-xl")}>
+        <a href={item.url} target="_blank" rel="noreferrer" className="decoration-primary/40 underline-offset-4 hover:underline">
+          {item.title}
+          <ArrowUpRight className="ml-1 inline size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+        </a>
+      </h3>
+      {item.summary && !compact ? <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">{item.summary}</p> : null}
+    </article>
+  );
+}
+
+export function NewsSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div role="status" aria-label="Loading" className="space-y-5">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="space-y-2">
+          <div className="h-3 w-40 animate-pulse rounded bg-muted" />
+          <div className="h-5 w-4/5 animate-pulse rounded bg-muted" />
+          <div className="h-3 w-3/5 animate-pulse rounded bg-muted" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+  return (
+    <header className="rule-top mb-8 pt-4">
+      <p className="eyebrow text-muted-foreground">{eyebrow}</p>
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+        <h1 className="text-4xl font-medium leading-tight sm:text-5xl">{title}</h1>
+        {children ? <div className="shrink-0">{children}</div> : null}
+      </div>
+    </header>
+  );
+}
