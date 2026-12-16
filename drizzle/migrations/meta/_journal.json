@@ -29,6 +29,13 @@
       "when": 1797457090030,
       "tag": "0003_deny_direct_quiz_attempt_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797457153916,
+      "tag": "0004_private_requested_spotlights",
+      "breakpoints": true
     }
   ]
 }

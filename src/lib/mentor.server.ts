@@ -117,13 +117,13 @@ export async function dailySpotlight(): Promise<MentorResult<Spotlight>> {
   try {
     const now = new Date();
     const date = now.toISOString().slice(0, 10);
-    const existing = await supabaseAdmin.from("spotlights").select(COLS).eq("spotlight_date", date).maybeSingle();
+    const existing = await supabaseAdmin.from("spotlights").select(COLS).eq("spotlight_date", date).is("requested_by", null).maybeSingle();
     if (existing.data) return { ok: true, data: toSpotlight(existing.data) };
 
     const topic = spotlightTopicForDay(Math.floor(now.getTime() / 86_400_000));
     const content = await writeSpotlight(topic);
     await supabaseAdmin.from("spotlights").upsert({ spotlight_date: date, topic, content }, { onConflict: "spotlight_date", ignoreDuplicates: true });
-    const saved = await supabaseAdmin.from("spotlights").select(COLS).eq("spotlight_date", date).single();
+    const saved = await supabaseAdmin.from("spotlights").select(COLS).eq("spotlight_date", date).is("requested_by", null).single();
     if (saved.error) throw new Error(saved.error.message);
     return { ok: true, data: toSpotlight(saved.data) };
   } catch (e) {
