@@ -64,6 +64,85 @@ export type Database = {
         }
         Relationships: []
       }
+      briefing_segments: {
+        Row: {
+          audio_path: string | null
+          briefing_id: string
+          duration_seconds: number | null
+          id: string
+          material: string
+          position: number
+          script: string | null
+          target_words: number
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path?: string | null
+          briefing_id: string
+          duration_seconds?: number | null
+          id?: string
+          material: string
+          position: number
+          script?: string | null
+          target_words: number
+          title: string
+          user_id: string
+        }
+        Update: {
+          audio_path?: string | null
+          briefing_id?: string
+          duration_seconds?: number | null
+          id?: string
+          material?: string
+          position?: number
+          script?: string | null
+          target_words?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "briefing_segments_briefing_id_fkey"
+            columns: ["briefing_id"]
+            isOneToOne: false
+            referencedRelation: "briefings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      briefings: {
+        Row: {
+          briefing_date: string
+          created_at: string
+          error: string | null
+          id: string
+          lease_until: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          briefing_date: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          lease_until?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          briefing_date?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          lease_until?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cases: {
         Row: {
           case_date: string

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowRight } from "lucide-react";
+import { BriefingCard } from "@/components/briefing";
 import { NewsRow, NewsSkeleton } from "@/components/news-item";
 import { useNews } from "@/hooks/use-news";
 import { useDailySpotlight } from "@/hooks/use-spotlight";
@@ -54,6 +55,8 @@ function Today() {
         <p className="eyebrow text-muted-foreground">{format(new Date(), "EEEE d MMMM yyyy")}</p>
         <h1 className="mt-1 text-5xl font-medium leading-tight sm:text-6xl">Today's round</h1>
       </header>
+
+      <BriefingCard />
 
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-4">
         {[

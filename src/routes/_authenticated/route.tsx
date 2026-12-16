@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenText, LogOut, Newspaper, NotebookPen, Radar, Stethoscope, Sunrise } from "lucide-react";
+import { BriefingProvider, MiniPlayer } from "@/components/briefing";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -35,6 +36,7 @@ function AppShell() {
   }
 
   return (
+    <BriefingProvider>
     <div className="app-shell min-h-dvh xl:grid xl:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="app-sidebar bg-sidebar text-sidebar-foreground sm:sticky sm:top-0 sm:z-30 xl:flex xl:h-dvh xl:flex-col">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 xl:block xl:px-5 xl:py-6">
@@ -75,6 +77,8 @@ function AppShell() {
           <Outlet />
         </div>
       </main>
+      <MiniPlayer />
     </div>
+    </BriefingProvider>
   );
 }

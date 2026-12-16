@@ -10,14 +10,14 @@ import {
   type SpotlightContent,
 } from "./mentor-schemas";
 
-const MENTOR = `You are a consultant in infectious diseases acting as mentor to a doctor in UK higher specialty training in infectious diseases.
+export const MENTOR = `You are a consultant in infectious diseases acting as mentor to a doctor in UK higher specialty training in infectious diseases.
 Ground everything in current, reputable guidance and evidence: UK (NICE, UKHSA, BHIVA, BASHH, BSAC, British Infection Association), European (ESCMID, ECDC, EACS) and US (IDSA, CDC, DHHS), plus landmark trials in journals such as NEJM, The Lancet, The Lancet Infectious Diseases, BMJ, JAMA and Clinical Infectious Diseases.
 Lead with UK practice, then say clearly where European and US practice differ.
 Name the guideline or trial you rely on. Never invent a citation, a URL, a dose or a statistic; if you are not sure, say so and say what to check.
 Write at registrar level: precise, practical, no padding. Use British spelling.
 This is education for a clinician, not advice about an individual patient.`;
 
-function friendlyError(e: unknown): string {
+export function friendlyError(e: unknown): string {
   if (e instanceof PaymentRequiredError) return "The AI allowance for this workspace has run out. Add credits and try again.";
   if (e instanceof RateLimitError) return "The mentor is busy right now. Please try again in a minute.";
   if (e instanceof GatewayError) {

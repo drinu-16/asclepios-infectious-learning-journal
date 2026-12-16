@@ -36,6 +36,13 @@
       "when": 1797457153916,
       "tag": "0004_private_requested_spotlights",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797457800932,
+      "tag": "0005_create_daily_briefings",
+      "breakpoints": true
     }
   ]
 }
