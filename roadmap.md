@@ -11,4 +11,4 @@
 - [x] Free legal full-text lookup on journal articles
 - [x] Optimise navigation, reading and forms for phone and iPad
 - [x] Check all six signed-in screens at phone and iPad sizes
-- [ ] Daily audio briefing (~20 min, prepared on tap): build, narrate a full episode, check playback
+- [x] Daily audio briefing (~20 min, prepared on tap): full episode narrated and played
