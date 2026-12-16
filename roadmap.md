@@ -5,4 +5,4 @@
 - [x] Topic spotlight (AI)
 - [x] Questions & answers (practice + ask the mentor)
 - [x] Training journal: cases and achievements
-- [ ] Verify in the running app
+- [ ] Signed-in screens not yet checked in a browser (test account was declined)

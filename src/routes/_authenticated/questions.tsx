@@ -230,7 +230,7 @@ function Ask() {
           <p className="text-xs text-muted-foreground">Leave out anything that could identify a patient.</p>
         </div>
       </form>
-      {send.isPending ? <p role="status" className="mt-6 text-muted-foreground">Your mentor is writing an answer. This takes about half a minute.</p> : null}
+      {send.isPending ? <p role="status" className="mt-6 text-muted-foreground">Your mentor is writing an answer. This takes up to a minute.</p> : null}
 
       <div className="mt-10 space-y-8">
         {(history.data ?? []).map((a) => (

@@ -136,7 +136,7 @@ function SpotlightPage() {
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0">
           {waiting ? (
-            <p role="status" className="text-muted-foreground">Your mentor is preparing this spotlight. It takes about half a minute.</p>
+            <p role="status" className="text-muted-foreground">Your mentor is preparing this spotlight. It takes up to a minute.</p>
           ) : selected ? (
             <SpotlightArticle s={selected} />
           ) : (

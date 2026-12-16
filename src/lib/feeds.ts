@@ -65,7 +65,7 @@ function decodeEntities(s: string): string {
 export function cleanText(raw: string, max = 420): string {
   let s = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
   s = decodeEntities(s).replace(/<[^>]+>/g, " ");
-  s = decodeEntities(s).replace(/\s+/g, " ").trim();
+  s = decodeEntities(s).replace(/\{pound\}/g, "£").replace(/\s+/g, " ").trim();
   if (s.length > max) s = s.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
   return s;
 }

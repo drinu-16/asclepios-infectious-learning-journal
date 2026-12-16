@@ -12,12 +12,17 @@ export const Route = createFileRoute("/_authenticated/today")({
   component: Today,
 });
 
-async function count(table: "cases" | "achievements" | "question_attempts", correctOnly = false): Promise<number> {
-  let q = supabase.from(table).select("id", { count: "exact", head: true });
-  if (correctOnly) q = q.eq("is_correct", true);
-  const { count: n, error } = await q;
-  if (error) throw error;
-  return n ?? 0;
+async function journalStats() {
+  const head = { count: "exact", head: true } as const;
+  const [cases, achievements, answered, correct] = await Promise.all([
+    supabase.from("cases").select("id", head),
+    supabase.from("achievements").select("id", head),
+    supabase.from("question_attempts").select("id", head),
+    supabase.from("question_attempts").select("id", head).eq("is_correct", true),
+  ]);
+  const failed = [cases, achievements, answered, correct].find((r) => r.error);
+  if (failed?.error) throw failed.error;
+  return { cases: cases.count ?? 0, achievements: achievements.count ?? 0, answered: answered.count ?? 0, correct: correct.count ?? 0 };
 }
 
 function SectionTitle({ children, to, linkLabel }: { children: string; to: "/news" | "/outbreaks" | "/spotlight" | "/journal"; linkLabel: string }) {
@@ -36,10 +41,7 @@ function Today() {
   const spotlight = useDailySpotlight();
   const stats = useQuery({
     queryKey: ["journal-stats"],
-    queryFn: async () => {
-      const [cases, achievements, answered, correct] = await Promise.all([count("cases"), count("achievements"), count("question_attempts"), count("question_attempts", true)]);
-      return { cases, achievements, answered, correct };
-    },
+    queryFn: journalStats,
   });
 
   const headlines = news.items.filter((i) => i.kind !== "outbreak").slice(0, 6);
@@ -91,7 +93,7 @@ function Today() {
           <section className="rounded-md bg-primary p-6 text-primary-foreground">
             <p className="eyebrow text-highlight">Today's spotlight</p>
             {spotlight.isLoading ? (
-              <p className="mt-3 text-sm text-primary-foreground/80" role="status">Your mentor is preparing today's topic. This takes about half a minute.</p>
+              <p className="mt-3 text-sm text-primary-foreground/80" role="status">Your mentor is preparing today's topic. This takes up to a minute.</p>
             ) : spotlight.data?.ok ? (
               <>
                 <h2 className="mt-2 text-3xl font-medium leading-tight">{spotlight.data.data.topic}</h2>

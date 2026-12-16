@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- News comes only from the allow-list in `src/lib/feeds.ts` (RSS/Atom/JSON feeds of approved journals and public health bodies); add sources there, never scrape ad hoc. Why: the owner requires reputable sources only.
+- News is refreshed lazily by the `refreshNews` server function when the last check is stale, and cached in `news_items`. Why: no scheduler needed for a single-user app.
+- AI text goes through `src/lib/mentor.server.ts` (streamed Responses calls, strict JSON schema, zod-validated). Why: one place for the mentor prompt and error handling.
+- The journal (cases, achievements, attempts, mentor answers) is read and written from the browser client under owner-only RLS. Why: simple and private per user.
